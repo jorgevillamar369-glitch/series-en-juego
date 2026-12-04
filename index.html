@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series en juego · Matemática III</title>
+<meta name="description" content="Actividad de gamificación sobre series numéricas, geométricas y de términos no negativos. Matemática III, Universidad Bolivariana del Ecuador.">
+<meta name="theme-color" content="#0c1c19">
+<!-- Autocontenido: sin fuentes ni recursos externos, para que abra igual en cualquier hosting. -->
+<style>
+  :root{
+    --ink:#12201c;
+    --ink-soft:#33443c;
+    --paper:#f5eeda;
+    --paper-2:#ece1c6;
+    --paper-3:#fbf6e8;
+    --amber:#e2a33c;
+    --amber-2:#b87a19;
+    --amber-soft:#f3cd8a;
+    --coral:#cf4f36;
+    --green:#2f7d5b;
+    --bg:#0c1c19;
+    --line:rgba(245,238,218,.09);
+    --muted:#93a59a;
+    --display:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(900px 540px at 8% -12%,rgba(226,163,60,.16),transparent 62%),
+      radial-gradient(700px 500px at 108% 112%,rgba(47,125,91,.16),transparent 60%),
+      linear-gradient(var(--line) 1px,transparent 1px),
+      linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:auto,auto,36px 36px,36px 36px;
+    background-attachment:fixed;
+    color:var(--paper);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.55;
+  }
+
+  .app{max-width:1080px;margin:0 auto;padding:18px 20px 84px;display:flex;flex-direction:column;min-height:100vh}
+
+  /* ---------- Barra superior ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 0 16px;border-bottom:1px solid rgba(245,238,218,.16)}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-mark{
+    width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;
+    border:1px solid rgba(245,238,218,.45);border-radius:50%;
+    font-family:var(--display);font-size:22px;color:var(--amber-soft);
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .brand-text strong{font-family:var(--display);font-weight:600;font-size:17px;letter-spacing:.01em}
+  .brand-text small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .hud{display:flex;gap:10px;margin-left:auto}
+  .hud-item{
+    display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;
+    padding:5px 12px;border:1px solid rgba(245,238,218,.18);border-radius:5px;background:rgba(245,238,218,.04)
+  }
+  .hud-item span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .hud-item strong{font-size:19px;font-variant-numeric:tabular-nums;color:var(--amber-soft)}
+
+  .icon-btn{
+    width:44px;height:44px;display:grid;place-items:center;
+    background:transparent;border:1px solid rgba(245,238,218,.25);border-radius:50%;
+    color:var(--paper);cursor:pointer;transition:background .2s,border-color .2s
+  }
+  .icon-btn:hover{background:rgba(245,238,218,.1);border-color:rgba(245,238,218,.5)}
+  .icon-btn[aria-pressed="false"]{color:var(--muted)}
+
+  /* ---------- Pantallas ---------- */
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:26px 0 12px}
+  .screen[hidden]{display:none}
+  .screen{animation:rise .38s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- Tarjeta base ---------- */
+  .board{
+    position:relative;background:var(--paper);color:var(--ink);
+    border:1px solid #08120f;border-radius:6px;
+    box-shadow:10px 10px 0 rgba(0,0,0,.26);
+    padding:clamp(22px,3.6vw,42px)
+  }
+
+  /* ---------- Portada ---------- */
+  .cover{display:grid;grid-template-columns:1.18fr .82fr;gap:clamp(20px,4vw,52px);align-items:center}
+  .cover::before{
+    content:"";position:absolute;left:clamp(18px,3.6vw,42px);top:0;bottom:0;
+    border-left:1px solid rgba(207,79,54,.28)
+  }
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 18px}
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--coral)}
+  .cover h1{
+    font-family:var(--display);font-weight:600;font-size:clamp(44px,7vw,78px);
+    line-height:.96;letter-spacing:-.025em;margin:0 0 18px;
+  }
+  .cover h1 em{font-style:italic;color:var(--amber-2)}
+  .lead{font-size:clamp(16px,1.8vw,18px);line-height:1.55;color:var(--ink-soft);max-width:46ch;margin:0 0 24px}
+
+  .field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px;max-width:340px}
+  .field label{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+  .field input{
+    font:inherit;font-size:17px;padding:12px 14px;color:var(--ink);
+    background:var(--paper-3);border:1.5px solid rgba(18,32,28,.4);border-radius:4px;
+  }
+  .field input::placeholder{color:#8d9a8d}
+  .field input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(226,163,60,.45)}
+
+  .aside{border-left:1px dashed rgba(18,32,28,.28);padding-left:clamp(18px,3vw,34px);display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+  .seal{
+    width:132px;height:132px;border-radius:50%;border:3px solid var(--ink);
+    display:grid;place-content:center;text-align:center;gap:2px;
+    transform:rotate(-7deg);color:var(--ink);
+    box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 7px var(--ink);
+  }
+  .seal b{font-family:var(--display);font-size:44px;line-height:1;font-weight:700}
+  .seal span{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+
+  .rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+  .rules li{display:flex;gap:12px;font-size:14.5px;line-height:1.45;color:var(--ink-soft)}
+  .rules .num{
+    flex:0 0 26px;height:26px;display:grid;place-items:center;border:1px solid rgba(18,32,28,.35);
+    border-radius:50%;font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums
+  }
+  .cover-foot{margin:22px 0 0;font-size:12px;color:#56675a;max-width:52ch}
+
+  /* ---------- Botones ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    font:inherit;font-weight:600;font-size:16px;line-height:1;
+    padding:15px 22px;min-height:50px;border-radius:4px;cursor:pointer;
+    border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);
+    transition:transform .16s,box-shadow .16s,background .16s
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:translateY(0)}
+  .btn--primary{background:var(--amber);color:var(--ink);border-color:var(--amber-2);box-shadow:4px 4px 0 rgba(18,32,28,.9)}
+  .btn--primary:hover{box-shadow:6px 6px 0 rgba(18,32,28,.9);transform:translate(-1px,-1px)}
+  .btn--ghost{background:transparent;color:var(--ink);border-color:rgba(18,32,28,.45);box-shadow:none}
+  .btn--ghost:hover{background:rgba(18,32,28,.06);transform:none}
+  .btn svg{flex:0 0 auto}
+
+  /* ---------- Misión ---------- */
+  .mission{display:grid;grid-template-columns:1fr auto;gap:clamp(20px,4vw,44px);align-items:center}
+  .mission .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);font-weight:700;margin:0 0 10px}
+  .mission h2{font-family:var(--display);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.04;letter-spacing:-.02em;margin:0 0 14px}
+  .mission p{color:var(--ink-soft);font-size:16.5px;max-width:48ch;margin:0 0 24px}
+  .mission .seal{width:150px;height:150px}
+  .mission .seal b{font-size:50px}
+  .mission .seal small{display:block;font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+
+  /* ---------- Pregunta ---------- */
+  .q-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .q-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    padding:6px 11px;border:1px solid rgba(18,32,28,.35);border-radius:999px;color:var(--ink-soft)
+  }
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber-2)}
+  .only-narrow{display:none}
+  .q-count{font-size:12.5px;color:#56675a;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+  .clock{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;color:var(--ink)}
+  .clock small{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#56675a}
+  .clock.is-low{color:var(--coral)}
+
+  .timer-track{height:6px;background:rgba(18,32,28,.12);border-radius:3px;margin:14px 0 22px;overflow:hidden}
+  .timer-fill{height:100%;width:100%;background:var(--amber);border-radius:3px;transition:width .15s linear,background .3s}
+  .timer-fill.is-low{background:var(--coral)}
+
+  .question{
+    font-size:clamp(19px,2.5vw,27px);font-weight:600;line-height:1.34;letter-spacing:-.01em;
+    margin:0 0 22px;max-width:62ch;outline:none
+  }
+  .question sub,.question sup,.option sub,.option sup,.feedback sub,.feedback sup{font-size:.68em;line-height:0}
+  .question sub,.option sub,.feedback sub{vertical-align:-.22em}
+
+  .options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 4px;padding:0;border:0}
+  .option{
+    display:flex;align-items:center;gap:13px;width:100%;min-height:58px;
+    text-align:left;font:inherit;font-size:15.5px;line-height:1.4;color:var(--ink);
+    background:var(--paper-3);border:1.5px solid rgba(18,32,28,.42);border-radius:5px;
+    padding:12px 14px;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,border-color .15s
+  }
+  .option:hover:not(:disabled){transform:translateY(-2px);box-shadow:3px 3px 0 rgba(18,32,28,.28);border-color:var(--ink)}
+  .option:disabled{cursor:default}
+  .option .key{
+    flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;
+    border:1px solid rgba(18,32,28,.38);border-radius:4px;font-size:12.5px;font-weight:700
+  }
+  .option .txt{flex:1;min-width:0}
+  .option .mark{flex:0 0 20px;display:none}
+  .option.is-correct{background:#dfeee5;border-color:var(--green)}
+  .option.is-correct .key{border-color:var(--green);background:var(--green);color:#fff}
+  .option.is-correct .mark{display:block;color:var(--green)}
+  .option.is-wrong{background:#f7e2dc;border-color:var(--coral)}
+  .option.is-wrong .key{border-color:var(--coral);background:var(--coral);color:#fff}
+  .option.is-wrong .mark{display:block;color:var(--coral)}
+  .option.is-dim{opacity:.5}
+
+  .feedback{margin-top:18px;padding:13px 16px;border-left:4px solid var(--green);background:rgba(47,125,91,.09);border-radius:0 4px 4px 0}
+  .feedback[data-tone="bad"]{border-color:var(--coral);background:rgba(207,79,54,.09)}
+  .feedback h3{margin:0 0 5px;font-size:15.5px;letter-spacing:.01em}
+  .feedback p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink-soft);max-width:70ch}
+
+  .q-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:18px;flex-wrap:wrap}
+  .hint{font-size:12px;color:#56675a}
+  .hint kbd{
+    font-family:var(--sans);font-size:11px;font-weight:600;padding:2px 5px;
+    border:1px solid rgba(18,32,28,.3);border-bottom-width:2px;border-radius:3px;background:var(--paper-3)
+  }
+
+  /* ---------- Final ---------- */
+  .finish{text-align:center}
+  .finish .kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);font-weight:700;margin:0 0 6px}
+  .finish h2{font-family:var(--display);font-weight:600;font-size:clamp(26px,3.4vw,36px);margin:0 0 2px;letter-spacing:-.01em}
+  .finish .team{font-size:14px;color:#56675a;margin:0 0 18px;word-break:break-word}
+  .score-big{font-size:clamp(56px,10vw,96px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:0}
+  .score-big small{display:block;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#56675a;margin-top:8px}
+  .medal{
+    width:96px;height:96px;margin:16px auto 6px;border-radius:50%;display:grid;place-content:center;text-align:center;
+    border:3px solid var(--ink);box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 7px rgba(18,32,28,.55);
+    background:var(--amber);color:var(--ink)
+  }
+  .medal[data-medal="plata"]{background:#cfd3cd}
+  .medal[data-medal="bronce"]{background:#d8a883}
+  .medal[data-medal="base"]{background:var(--paper-2)}
+  .medal b{font-family:var(--display);font-size:20px;line-height:1;text-transform:capitalize;padding:0 6px}
+  .medal span{font-size:7.5px;letter-spacing:.13em;text-transform:uppercase;font-weight:700}
+  .medal-name{font-family:var(--display);font-size:22px;margin:0 0 18px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 auto 20px;text-align:left}
+  .stat{border:1px solid rgba(18,32,28,.28);border-radius:5px;padding:11px 13px;background:var(--paper-3)}
+  .stat span{display:block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#56675a;font-weight:600}
+  .stat strong{font-size:22px;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat strong small{font-size:11px;font-weight:600;color:#56675a}
+  .seals{display:flex;justify-content:center;gap:12px;margin:0 0 22px;padding:0;list-style:none;flex-wrap:wrap}
+  .seals li{
+    width:106px;height:62px;padding:5px 6px;border-radius:4px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;
+    border:2px solid rgba(18,32,28,.28);color:rgba(18,32,28,.4);transform:rotate(-2.5deg);
+    font-size:8.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.15
+  }
+  .seals li:nth-child(2){transform:rotate(1.5deg)}
+  .seals li:nth-child(3){transform:rotate(-1deg)}
+  .seals li b{font-family:var(--display);font-size:21px;line-height:1}
+  .seals li.on{border-color:var(--ink);color:var(--ink);background:var(--amber-soft)}
+  .actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .review{max-width:680px;margin:26px auto 0;text-align:left;border-top:1px dashed rgba(18,32,28,.28);padding-top:16px}
+  .review summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
+  .review ol{margin:10px 0 0;padding-left:20px;font-size:13.5px;color:var(--ink-soft);display:flex;flex-direction:column;gap:9px}
+  .review li strong{color:var(--ink)}
+  .review .ok{color:var(--green);font-weight:700}
+  .review .no{color:var(--coral);font-weight:700}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 5px rgba(226,163,60,.6)}
+
+  .foot{margin-top:18px;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted);letter-spacing:.02em;max-width:64ch}
+  .foot span{max-width:64ch}
+
+  @media (max-width:820px){
+    .cover{grid-template-columns:1fr}
+    .cover::before{display:none}
+    .aside{border-left:0;border-top:1px dashed rgba(18,32,28,.28);padding-left:0;padding-top:20px;flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap}
+    .seal{width:104px;height:104px}
+    .seal b{font-size:34px}
+    .rules{flex:1;min-width:230px}
+    .mission{grid-template-columns:1fr}
+    .mission .seal{display:none}
+    .options{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .app{padding:14px 14px 78px}
+    main{padding:16px 0 8px}
+    .topbar{gap:8px}
+    .brand{gap:8px}
+    .brand-text small{display:none}
+    .brand-text strong{font-size:15px;white-space:nowrap}
+    .brand-mark{width:36px;height:36px;flex-basis:36px;font-size:19px}
+    .hud{gap:5px}
+    .hud-item{padding:3px 7px}
+    .hud-item strong{font-size:15px}
+    .hud-item span{font-size:8px}
+    .aside .seal{display:none}
+    .only-wide{display:none}
+    .only-narrow{display:inline}
+    .q-top{gap:8px}
+    .q-count{font-size:11.5px}
+    .timer-track{margin:10px 0 16px}
+    .question{margin-bottom:16px}
+    .option{min-height:52px;padding:10px 12px}
+    .feedback{padding:11px 13px}
+    .board{box-shadow:6px 6px 0 rgba(0,0,0,.26);padding:20px 18px}
+    .stats{grid-template-columns:1fr 1fr 1fr;gap:7px}
+    .stat{padding:9px}
+    .stat strong{font-size:18px}
+    .finish .actions .btn{width:100%}
+    .q-foot .hint{display:none}
+    .seals li{width:90px;height:56px;font-size:7.5px}
+    .seals li b{font-size:19px}
+  }
+  @media (max-height:700px) and (min-width:821px){
+    .cover h1{font-size:clamp(38px,6vw,62px)}
+    .lead{margin-bottom:16px}
+    .board{padding:26px 34px}
+    .timer-track{margin:10px 0 16px}
+    .question{margin-bottom:16px}
+    .option{min-height:52px;padding:10px 13px}
+    .feedback{margin-top:12px;padding:10px 14px}
+    .q-foot{margin-top:12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+    .btn:hover,.option:hover:not(:disabled){transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">&Sigma;</span>
+      <span class="brand-text">
+        <strong>Series en juego</strong>
+        <small>Matem&aacute;tica III &middot; UBE</small>
+      </span>
+    </div>
+    <div class="hud" id="hud" hidden>
+      <div class="hud-item"><span>Puntaje</span><strong id="puntaje" aria-live="off">0</strong></div>
+      <div class="hud-item"><span>Misi&oacute;n</span><strong id="sello-hud">1/3</strong></div>
+    </div>
+    <button type="button" class="icon-btn" id="btn-sonido" aria-pressed="true" aria-label="Silenciar el sonido">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9v6h3.5L13 19V5L7.5 9H4z"/>
+        <path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/>
+        <path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12"/>
+        <path class="mute" d="M16.5 9.5l5 5M21.5 9.5l-5 5" style="display:none"/>
+      </svg>
+    </button>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ PORTADA ============ -->
+    <section class="screen" id="pantalla-inicio" aria-labelledby="titulo-juego">
+      <div class="board">
+        <div class="cover">
+          <div>
+            <p class="eyebrow">Actividad de repaso &middot; 3 misiones</p>
+            <h1 id="titulo-juego">Series<br><em>en juego</em></h1>
+            <p class="lead">Tres misiones, doce preguntas y treinta segundos por respuesta. Un repaso r&aacute;pido antes de la prueba, con puntaje, racha y explicaci&oacute;n inmediata.</p>
+            <form id="form-inicio" autocomplete="off">
+              <div class="field">
+                <label for="equipo">Nombre del equipo</label>
+                <input id="equipo" name="equipo" type="text" maxlength="24" placeholder="Equipo 3" spellcheck="false">
+              </div>
+              <button type="submit" class="btn btn--primary">
+                Empezar el juego
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </form>
+            <p class="cover-foot">Actividad elaborada para la clase de Matem&aacute;tica III &middot; Ingenier&iacute;a en Sistemas Inteligentes, Universidad Bolivariana del Ecuador.</p>
+          </div>
+          <aside class="aside" aria-label="Resumen de la actividad">
+            <div class="seal" aria-hidden="true">
+              <b>&Sigma;</b>
+              <span>Tres</span>
+              <span>misiones</span>
+            </div>
+            <ul class="rules">
+              <li><span class="num">01</span><span>Series num&eacute;ricas, geom&eacute;tricas y de t&eacute;rminos no negativos.</span></li>
+              <li><span class="num">02</span><span>100 puntos por acierto, m&aacute;s bonus por rapidez y por racha.</span></li>
+              <li><span class="num">03</span><span>Cada respuesta se explica al instante; al final, medalla y repaso.</span></li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ MISIÓN ============ -->
+    <section class="screen" id="pantalla-mision" aria-labelledby="mision-titulo" hidden>
+      <div class="board">
+        <div class="mission">
+          <div>
+            <p class="kicker" id="mision-kicker">Misi&oacute;n 1 de 3</p>
+            <h2 id="mision-titulo">Series num&eacute;ricas</h2>
+            <p id="mision-texto"></p>
+            <button type="button" class="btn btn--primary" id="btn-mision">
+              Comenzar misi&oacute;n
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="seal" id="mision-sello" aria-hidden="true">
+            <b>1</b>
+            <span>Misi&oacute;n</span>
+            <small id="mision-sello-nombre">Series</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PREGUNTA ============ -->
+    <section class="screen" id="pantalla-juego" aria-labelledby="pregunta" hidden>
+      <div class="board">
+        <div class="q-top">
+          <div class="q-left">
+            <span class="badge" id="q-badge">Misi&oacute;n 1 &middot; Series num&eacute;ricas</span>
+            <span class="q-count" id="q-count">Pregunta 1 de 12</span>
+          </div>
+          <span class="clock" id="reloj"><span id="reloj-num">30</span><small>s</small></span>
+        </div>
+        <div class="timer-track" aria-hidden="true"><div class="timer-fill" id="timer-fill"></div></div>
+
+        <h2 class="question" id="pregunta" tabindex="-1"></h2>
+        <div class="options" id="opciones" role="group" aria-labelledby="pregunta"></div>
+
+        <div class="feedback" id="feedback" hidden>
+          <h3 id="feedback-titulo"></h3>
+          <p id="feedback-texto"></p>
+        </div>
+
+        <div class="q-foot">
+          <span class="hint" id="pista"><kbd>1</kbd>&ndash;<kbd>4</kbd> o <kbd>A</kbd>&ndash;<kbd>D</kbd> para responder</span>
+          <button type="button" class="btn" id="btn-siguiente" hidden>Siguiente</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FINAL ============ -->
+    <section class="screen" id="pantalla-final" aria-labelledby="fin-titulo" hidden>
+      <div class="board">
+        <div class="finish">
+          <p class="kicker">Misi&oacute;n cumplida</p>
+          <h2 id="fin-titulo">Resultado del equipo</h2>
+          <p class="team" id="fin-equipo">Equipo</p>
+
+          <p class="score-big"><span id="fin-puntaje">0</span><small>puntos</small></p>
+
+          <div class="medal" id="fin-medalla" data-medal="oro" aria-hidden="true">
+            <b id="fin-medalla-txt">Oro</b>
+            <span>Medalla</span>
+          </div>
+          <p class="medal-name" id="fin-medalla-nombre">Medalla de oro</p>
+
+          <ul class="seals" id="fin-sellos" aria-label="Sellos conseguidos">
+            <li data-sello="1"><b>1</b><span>Series</span></li>
+            <li data-sello="2"><b>2</b><span>Geom&eacute;tricas</span></li>
+            <li data-sello="3"><b>3</b><span>No negativos</span></li>
+          </ul>
+
+          <div class="stats">
+            <div class="stat"><span>Aciertos</span><strong id="fin-aciertos">0<small>/12</small></strong></div>
+            <div class="stat"><span>Precisi&oacute;n</span><strong id="fin-precision">0<small>%</small></strong></div>
+            <div class="stat"><span>Mejor racha</span><strong id="fin-racha">0</strong></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn btn--primary" id="btn-otra">Jugar otra vez</button>
+            <button type="button" class="btn btn--ghost" id="btn-copiar">Copiar resultado</button>
+          </div>
+
+          <details class="review">
+            <summary>Repasar las 12 preguntas</summary>
+            <ol id="lista-repaso"></ol>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>Matem&aacute;tica III &middot; Universidad Bolivariana del Ecuador &middot; Actividad de gamificaci&oacute;n del TP1.</span>
+    <span>Sin instalaci&oacute;n: se juega en el navegador, tambi&eacute;n en el celular.</span>
+  </footer>
+</div>
+
+<div class="sr-only" id="sr-estado" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var QUESTIONS = [
+    {
+      mision: 1, misionNombre: "Series numéricas",
+      texto: "La suma 3 + 7 + 11 + … + 39 tiene 10 términos. ¿Cuánto vale?",
+      opciones: ["210", "205", "215", "420"],
+      correcta: 0,
+      exp: "Es una serie aritmética: a<sub>1</sub> = 3, d = 4 y n = 10. S = n(a<sub>1</sub> + a<sub>n</sub>)/2 = 10 · (3 + 39)/2 = 210."
+    },
+    {
+      mision: 1, misionNombre: "Series numéricas",
+      texto: "¿Cuál es el término general de la sucesión 2, 6, 12, 20, 30, …?",
+      opciones: ["n(n + 1)", "n<sup>2</sup> + 1", "n<sup>2</sup> + n + 1", "2n + 1"],
+      correcta: 0,
+      exp: "Las diferencias son 4, 6, 8, 10: el término general es de segundo grado. n(n + 1) produce 2, 6, 12, 20, 30."
+    },
+    {
+      mision: 1, misionNombre: "Series numéricas",
+      texto: "Calcula la suma telescópica Σ<sub>n=1</sub><sup>5</sup> 1/(n(n + 1)).",
+      opciones: ["5/6", "6/5", "1/6", "1/2"],
+      correcta: 0,
+      exp: "1/(n(n + 1)) = 1/n − 1/(n + 1). Los términos intermedios se cancelan y queda 1 − 1/6 = 5/6."
+    },
+    {
+      mision: 1, misionNombre: "Series numéricas",
+      texto: "¿A qué valor converge Σ<sub>n=1</sub><sup>∞</sup> 1/(n(n + 1))?",
+      opciones: ["1", "0", "2", "Diverge"],
+      correcta: 0,
+      exp: "Al sumar hasta N queda 1 − 1/(N + 1). Cuando N → ∞ el sobrante desaparece: la serie vale 1."
+    },
+    {
+      mision: 2, misionNombre: "Series geométricas",
+      texto: "En la sucesión 81, 27, 9, 3, …, ¿cuál es la razón r?",
+      opciones: ["1/3", "3", "−3", "1/9"],
+      correcta: 0,
+      exp: "Cada término se obtiene multiplicando el anterior por 1/3: 27/81 = 1/3."
+    },
+    {
+      mision: 2, misionNombre: "Series geométricas",
+      texto: "¿Cuánto suma la serie 8 + 4 + 2 + 1 + …?",
+      opciones: ["16", "15", "12", "Diverge"],
+      correcta: 0,
+      exp: "Es geométrica con a = 8 y r = 1/2. Como |r| < 1, S = a/(1 − r) = 8/(1/2) = 16."
+    },
+    {
+      mision: 2, misionNombre: "Series geométricas",
+      texto: "Calcula Σ<sub>n=0</sub><sup>∞</sup> 3 · (0,1)<sup>n</sup>.",
+      opciones: ["10/3", "3", "9/2", "Diverge"],
+      correcta: 0,
+      exp: "a = 3 y r = 0,1. Como |r| < 1, S = 3/(1 − 0,1) = 3/0,9 = 10/3 ≈ 3,33."
+    },
+    {
+      mision: 2, misionNombre: "Series geométricas",
+      texto: "¿Qué condición garantiza que Σ a · r<sup>n</sup> converja?",
+      opciones: ["|r| < 1", "r < 1", "r > 1", "r ≠ 0"],
+      correcta: 0,
+      exp: "Se necesita |r| < 1: así r<sup>n</sup> → 0 y S = a/(1 − r). Cuidado: r = −2 cumple r < 1 y, sin embargo, diverge."
+    },
+    {
+      mision: 3, misionNombre: "Términos no negativos",
+      texto: "¿Qué hace la serie Σ 1/n<sup>2</sup>?",
+      opciones: ["Converge", "Diverge", "Converge a 2", "No se puede decidir"],
+      correcta: 0,
+      exp: "Es una serie p con p = 2. Como p > 1, converge (lo hace hacia π<sup>2</sup>/6 ≈ 1,645)."
+    },
+    {
+      mision: 3, misionNombre: "Términos no negativos",
+      texto: "¿Qué hace la serie Σ 1/√n?",
+      opciones: ["Diverge", "Converge", "Converge a 2", "Converge a 0"],
+      correcta: 0,
+      exp: "Es una serie p con p = 1/2. Como p ≤ 1, diverge: sus sumas parciales crecen sin techo."
+    },
+    {
+      mision: 3, misionNombre: "Términos no negativos",
+      texto: "Si lim a<sub>n+1</sub>/a<sub>n</sub> = 0,4, ¿qué concluye el criterio de la razón?",
+      opciones: ["Converge", "Diverge", "No concluye", "Converge a 0,4"],
+      correcta: 0,
+      exp: "El criterio compara el límite con 1: si L < 1, la serie converge. El valor 0,4 no es la suma."
+    },
+    {
+      mision: 3, misionNombre: "Términos no negativos",
+      texto: "¿Qué se puede afirmar de Σ n/(n<sup>3</sup> + 1)?",
+      opciones: [
+        "Converge, comparando con 1/n<sup>2</sup>",
+        "Diverge, comparando con 1/n",
+        "Diverge por el criterio de la razón (L = 1)",
+        "No se puede decidir"
+      ],
+      correcta: 0,
+      exp: "Para n ≥ 1, n/(n<sup>3</sup> + 1) < 1/n<sup>2</sup>. Como Σ 1/n<sup>2</sup> converge, la comparación directa también converge."
+    }
+  ];
+
+  var MISIONES = [
+    { n: 1, titulo: "Series numéricas", corto: "Series", texto: "Sumas finitas, término general y telescópicas. Primero se reconoce el patrón; después se calcula." },
+    { n: 2, titulo: "Series geométricas", corto: "Geométricas", texto: "Razón, convergencia y suma infinita con S = a/(1 − r), válida solo si |r| < 1." },
+    { n: 3, titulo: "Términos no negativos", corto: "No negativos", texto: "Series p, comparación y criterio de la razón. Todos los términos son no negativos: el signo no estorba." }
+  ];
+
+  var TOTAL = QUESTIONS.length;
+  var LIMITE = 30;
+  var ACIERTO = 100;
+
+  var estado = {
+    equipo: "Equipo",
+    qi: 0,
+    puntaje: 0,
+    racha: 0,
+    mejorRacha: 0,
+    aciertos: 0,
+    respondida: false,
+    restante: LIMITE,
+    inicio: 0,
+    reloj: 0,
+    aviso10: false,
+    sonido: true,
+    resultados: []
+  };
+
+  var $ = function (sel, raiz) { return (raiz || document).querySelector(sel); };
+  var $$ = function (sel, raiz) { return Array.prototype.slice.call((raiz || document).querySelectorAll(sel)); };
+
+  var el = {
+    inicio: $("#pantalla-inicio"),
+    mision: $("#pantalla-mision"),
+    juego: $("#pantalla-juego"),
+    final: $("#pantalla-final"),
+    hud: $("#hud"),
+    puntaje: $("#puntaje"),
+    selloHud: $("#sello-hud"),
+    badge: $("#q-badge"),
+    count: $("#q-count"),
+    relojNum: $("#reloj-num"),
+    reloj: $("#reloj"),
+    barra: $("#timer-fill"),
+    pregunta: $("#pregunta"),
+    opciones: $("#opciones"),
+    feedback: $("#feedback"),
+    feedbackTitulo: $("#feedback-titulo"),
+    feedbackTexto: $("#feedback-texto"),
+    pista: $("#pista"),
+    siguiente: $("#btn-siguiente"),
+    sonido: $("#btn-sonido"),
+    anuncio: $("#sr-estado")
+  };
+
+  /* ---------- Sonido ---------- */
+  var audioCtx = null;
+  function tono(freq, dur, tipo, vol) {
+    if (!estado.sonido) return;
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      var osc = audioCtx.createOscillator();
+      var gan = audioCtx.createGain();
+      osc.type = tipo || "sine";
+      osc.frequency.value = freq;
+      gan.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gan.gain.exponentialRampToValueAtTime(vol || 0.06, audioCtx.currentTime + 0.01);
+      gan.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gan); gan.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur + 0.02);
+    } catch (e) { /* silencio */ }
+  }
+  function sonidoAcierto() { tono(660, 0.12, "triangle", 0.07); setTimeout(function () { tono(880, 0.16, "triangle", 0.06); }, 90); }
+  function sonidoFallo() { tono(200, 0.22, "sawtooth", 0.045); }
+  function sonidoSello() { tono(523, 0.12, "sine", 0.06); setTimeout(function () { tono(784, 0.2, "sine", 0.06); }, 110); }
+
+  /* ---------- Utilidades ---------- */
+  function mostrar(pantalla) {
+    [el.inicio, el.mision, el.juego, el.final].forEach(function (p) { p.hidden = (p !== pantalla); });
+    el.hud.hidden = (pantalla === el.inicio);
+    if (pantalla === el.juego) el.hud.hidden = false;
+    window.scrollTo(0, 0);
+  }
+  function anunciar(texto) {
+    el.anuncio.textContent = "";
+    window.setTimeout(function () { el.anuncio.textContent = texto; }, 60);
+  }
+  function pintarPuntaje() {
+    el.puntaje.textContent = estado.puntaje.toLocaleString("es-EC");
+  }
+  function guardarMejor(puntos) {
+    try {
+      var previo = parseInt(localStorage.getItem("seriesEnJuego.mejor") || "0", 10) || 0;
+      if (puntos > previo) localStorage.setItem("seriesEnJuego.mejor", String(puntos));
+    } catch (e) { /* almacenamiento no disponible */ }
+  }
+  function mejorPrevio() {
+    try { return parseInt(localStorage.getItem("seriesEnJuego.mejor") || "0", 10) || 0; } catch (e) { return 0; }
+  }
+
+  /* ---------- Inicio ---------- */
+  $("#form-inicio").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var nombre = ($("#equipo").value || "").trim().slice(0, 24);
+    estado.equipo = nombre || "Equipo";
+    inicioJuego();
+  });
+
+  function reiniciarEstado() {
+    estado.qi = 0;
+    estado.puntaje = 0;
+    estado.racha = 0;
+    estado.mejorRacha = 0;
+    estado.aciertos = 0;
+    estado.respondida = false;
+    estado.resultados = [];
+    estado.aviso10 = false;
+    pintarPuntaje();
+    el.selloHud.textContent = "1/3";
+  }
+
+  function inicioJuego() {
+    reiniciarEstado();
+    mostrarMision();
+    tono(440, 0.1, "sine", 0.05);
+  }
+
+  /* ---------- Misión ---------- */
+  function mostrarMision() {
+    var m = MISIONES[Math.floor(estado.qi / 4)];
+    $("#mision-kicker").textContent = "Misión " + m.n + " de 3";
+    $("#mision-titulo").textContent = m.titulo;
+    $("#mision-texto").textContent = m.texto;
+    $("#mision-sello b").textContent = String(m.n);
+    $("#mision-sello-nombre").textContent = m.corto;
+    el.selloHud.textContent = m.n + "/3";
+    mostrar(el.mision);
+    $("#btn-mision").focus();
+    anunciar("Misión " + m.n + ": " + m.titulo);
+  }
+
+  $("#btn-mision").addEventListener("click", function () {
+    renderPregunta();
+  });
+
+  /* ---------- Pregunta ---------- */
+  /* Mezcla el orden de las opciones para que la correcta no caiga siempre en A. */
+  function mezclar(arr) {
+    var copia = arr.slice();
+    for (var i = copia.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = copia[i];
+      copia[i] = copia[j];
+      copia[j] = tmp;
+    }
+    return copia;
+  }
+
+  function renderPregunta() {
+    var q = QUESTIONS[estado.qi];
+    estado.respondida = false;
+    estado.aviso10 = false;
+
+    // Orden aleatorio de las opciones; se guarda dónde quedó la correcta.
+    estado.orden = mezclar(q.opciones.map(function (_, i) { return i; }));
+    estado.correctaActual = estado.orden.indexOf(q.correcta);
+    var opcionesVisibles = estado.orden.map(function (i) { return q.opciones[i]; });
+
+    el.badge.innerHTML = '<span class="only-wide">Misión ' + q.mision + ' · ' + q.misionNombre + '</span>' +
+      '<span class="only-narrow">Misión ' + q.mision + '</span>';
+    el.count.textContent = "Pregunta " + (estado.qi + 1) + " de " + TOTAL;
+    el.pregunta.innerHTML = q.texto;
+
+    var letras = "ABCD";
+    el.opciones.innerHTML = opcionesVisibles.map(function (op, i) {
+      return '<button type="button" class="option" data-i="' + i + '">' +
+        '<span class="key" aria-hidden="true">' + letras.charAt(i) + '</span>' +
+        '<span class="txt">' + op + '</span>' +
+        '<span class="mark" aria-hidden="true"></span>' +
+        '</button>';
+    }).join("");
+
+    $$(".option", el.opciones).forEach(function (btn) {
+      btn.addEventListener("click", function () { responder(parseInt(btn.getAttribute("data-i"), 10)); });
+    });
+
+    el.feedback.hidden = true;
+    el.feedback.removeAttribute("data-tone");
+    el.feedbackTitulo.textContent = "";
+    el.feedbackTexto.textContent = "";
+    el.siguiente.hidden = true;
+    el.siguiente.textContent = textoBotonSiguiente();
+    el.pista.innerHTML = '<kbd>1</kbd>&ndash;<kbd>4</kbd> o <kbd>A</kbd>&ndash;<kbd>D</kbd> para responder';
+
+    el.reloj.classList.remove("is-low");
+    el.barra.classList.remove("is-low");
+    el.barra.style.width = "100%";
+    el.relojNum.textContent = String(LIMITE);
+
+    mostrar(el.juego);
+    el.pregunta.focus({ preventScroll: true });
+    iniciarReloj();
+    anunciar("Pregunta " + (estado.qi + 1) + " de " + TOTAL + ". " + el.pregunta.textContent);
+  }
+
+  function textoBotonSiguiente() {
+    if (estado.qi === TOTAL - 1) return "Ver resultado";
+    if ((estado.qi + 1) % 4 === 0) return "Siguiente misión";
+    return "Siguiente pregunta";
+  }
+
+  function iniciarReloj() {
+    detenerReloj();
+    estado.inicio = performance.now();
+    estado.restante = LIMITE;
+    estado.reloj = window.setInterval(function () {
+      var transcurrido = (performance.now() - estado.inicio) / 1000;
+      estado.restante = Math.max(0, LIMITE - transcurrido);
+      var seg = Math.ceil(estado.restante);
+      el.relojNum.textContent = String(seg);
+      el.barra.style.width = (estado.restante / LIMITE * 100) + "%";
+      if (seg <= 10) {
+        el.reloj.classList.add("is-low");
+        el.barra.classList.add("is-low");
+        if (!estado.aviso10) {
+          estado.aviso10 = true;
+          anunciar("Quedan diez segundos.");
+        }
+      }
+      if (estado.restante <= 0) {
+        responder(-1);
+      }
+    }, 100);
+  }
+  function detenerReloj() {
+    if (estado.reloj) { window.clearInterval(estado.reloj); estado.reloj = 0; }
+  }
+
+  function responder(indice) {
+    if (estado.respondida) return;
+    detenerReloj();
+    var q = QUESTIONS[estado.qi];
+    var acierto = indice === estado.correctaActual;
+    var puntos = 0;
+
+    estado.respondida = true;
+    estado.restante = Math.max(0, estado.restante);
+
+    if (acierto) {
+      var bonusTiempo = Math.round(50 * (estado.restante / LIMITE));
+      estado.racha += 1;
+      if (estado.racha > estado.mejorRacha) estado.mejorRacha = estado.racha;
+      var bonusRacha = estado.racha > 1 ? Math.min((estado.racha - 1) * 20, 80) : 0;
+      puntos = ACIERTO + bonusTiempo + bonusRacha;
+      estado.puntaje += puntos;
+      estado.aciertos += 1;
+      pintarPuntaje();
+      sonidoAcierto();
+    } else {
+      estado.racha = 0;
+      sonidoFallo();
+    }
+
+    estado.resultados.push({ acierto: acierto, indice: indice, puntos: puntos });
+
+    // Marcar opciones
+    $$(".option", el.opciones).forEach(function (btn) {
+      var i = parseInt(btn.getAttribute("data-i"), 10);
+      btn.disabled = true;
+      if (i === estado.correctaActual) {
+        btn.classList.add("is-correct");
+        btn.querySelector(".mark").innerHTML = iconoCheck();
+      } else if (i === indice) {
+        btn.classList.add("is-wrong");
+        btn.querySelector(".mark").innerHTML = iconoCruz();
+      } else {
+        btn.classList.add("is-dim");
+      }
+    });
+
+    // Retroalimentación
+    if (acierto) {
+      el.feedbackTitulo.textContent = "Correcto · +" + puntos + " puntos";
+      el.feedback.removeAttribute("data-tone");
+    } else if (indice === -1) {
+      el.feedbackTitulo.textContent = "Se acabó el tiempo";
+      el.feedback.setAttribute("data-tone", "bad");
+    } else {
+      el.feedbackTitulo.textContent = "Incorrecto · la respuesta correcta está marcada";
+      el.feedback.setAttribute("data-tone", "bad");
+    }
+    el.feedbackTexto.innerHTML = q.exp;
+    el.feedback.hidden = false;
+    el.siguiente.hidden = false;
+    el.pista.innerHTML = 'Pulsa <kbd>Enter</kbd> para continuar';
+    el.siguiente.focus({ preventScroll: true });
+
+    if (acierto) {
+      anunciar("Correcto. " + el.feedbackTexto.textContent);
+    } else {
+      anunciar("Incorrecto. " + el.feedbackTexto.textContent);
+    }
+  }
+
+  function iconoCheck() {
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+  }
+  function iconoCruz() {
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  }
+
+  el.siguiente.addEventListener("click", function () {
+    estado.qi += 1;
+    if (estado.qi >= TOTAL) {
+      terminar();
+      return;
+    }
+    if (estado.qi % 4 === 0) {
+      sonidoSello();
+      mostrarMision();
+    } else {
+      renderPregunta();
+    }
+  });
+
+  /* ---------- Final ---------- */
+  function medallaPara(precision) {
+    if (precision >= 90) return { clave: "oro", nombre: "Medalla de oro" };
+    if (precision >= 70) return { clave: "plata", nombre: "Medalla de plata" };
+    if (precision >= 50) return { clave: "bronce", nombre: "Medalla de bronce" };
+    return { clave: "base", nombre: "A seguir practicando" };
+  }
+
+  function terminar() {
+    detenerReloj();
+    var precision = Math.round(estado.aciertos / TOTAL * 100);
+    var medalla = medallaPara(precision);
+
+    $("#fin-equipo").textContent = estado.equipo;
+    $("#fin-puntaje").textContent = estado.puntaje.toLocaleString("es-EC");
+    $("#fin-aciertos").innerHTML = estado.aciertos + '<small>/' + TOTAL + "</small>";
+    $("#fin-precision").innerHTML = precision + "<small>%</small>";
+    $("#fin-racha").textContent = String(estado.mejorRacha);
+
+    var caja = $("#fin-medalla");
+    caja.setAttribute("data-medal", medalla.clave);
+    $("#fin-medalla-txt").textContent = medalla.clave === "base" ? "Sigue" : medalla.clave;
+    $("#fin-medalla-nombre").textContent = medalla.nombre;
+
+    // Sellos: 3 de 4 aciertos o más en la misión
+    $$("#fin-sellos li").forEach(function (li) {
+      var n = parseInt(li.getAttribute("data-sello"), 10);
+      var desde = (n - 1) * 4;
+      var aciertosMision = estado.resultados.slice(desde, desde + 4).filter(function (r) { return r.acierto; }).length;
+      li.classList.toggle("on", aciertosMision >= 3);
+    });
+
+    // Repaso
+    $("#lista-repaso").innerHTML = QUESTIONS.map(function (q, i) {
+      var r = estado.resultados[i];
+      var estadoTxt = r && r.acierto ? '<span class="ok">Acertaste</span>' : '<span class="no">Fallaste</span>';
+      return "<li>" + estadoTxt + " · " + q.texto + " <strong>Respuesta: " + q.opciones[q.correcta] + ".</strong></li>";
+    }).join("");
+
+    guardarMejor(estado.puntaje);
+    mostrar(el.final);
+    $("#btn-otra").focus();
+    sonidoSello();
+    anunciar("Juego terminado. " + estado.aciertos + " de " + TOTAL + " aciertos. " + medalla.nombre + ".");
+  }
+
+  $("#btn-otra").addEventListener("click", function () {
+    inicioJuego();
+  });
+
+  $("#btn-copiar").addEventListener("click", function () {
+    var precision = Math.round(estado.aciertos / TOTAL * 100);
+    var texto = "Series en juego · Matemática III\n" +
+      "Equipo: " + estado.equipo + "\n" +
+      "Puntaje: " + estado.puntaje + " puntos\n" +
+      "Aciertos: " + estado.aciertos + "/" + TOTAL + " (" + precision + "%)\n" +
+      "Mejor racha: " + estado.mejorRacha + " seguidas";
+    copiar(texto, this);
+  });
+
+  function copiar(texto, boton) {
+    var original = boton.textContent;
+    function listo(ok) {
+      boton.textContent = ok ? "Resultado copiado" : "No se pudo copiar";
+      window.setTimeout(function () { boton.textContent = original; }, 1800);
+      anunciar(boton.textContent);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(function () { listo(true); }, function () { listo(false); });
+      return;
+    }
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = texto;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      listo(ok);
+    } catch (e) { listo(false); }
+  }
+
+  /* ---------- Teclado ---------- */
+  document.addEventListener("keydown", function (ev) {
+    if (el.juego.hidden) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (estado.respondida) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        el.siguiente.click();
+      }
+      return;
+    }
+
+    var k = ev.key;
+    var idx = -1;
+    if (k >= "1" && k <= "4") idx = parseInt(k, 10) - 1;
+    else if (k.toLowerCase() >= "a" && k.toLowerCase() <= "d") idx = k.toLowerCase().charCodeAt(0) - 97;
+    if (idx >= 0 && idx < 4) {
+      ev.preventDefault();
+      responder(idx);
+    }
+  });
+
+  /* ---------- Sonido: botón ---------- */
+  try {
+    var pref = localStorage.getItem("seriesEnJuego.sonido");
+    if (pref === "off") estado.sonido = false;
+  } catch (e) { /* sin almacenamiento */ }
+  pintarSonido();
+
+  function pintarSonido() {
+    el.sonido.setAttribute("aria-pressed", estado.sonido ? "true" : "false");
+    el.sonido.setAttribute("aria-label", estado.sonido ? "Silenciar el sonido" : "Activar el sonido");
+    $$(".wave", el.sonido).forEach(function (w) { w.style.display = estado.sonido ? "" : "none"; });
+    $$(".mute", el.sonido).forEach(function (m) { m.style.display = estado.sonido ? "none" : ""; });
+  }
+  el.sonido.addEventListener("click", function () {
+    estado.sonido = !estado.sonido;
+    pintarSonido();
+    try { localStorage.setItem("seriesEnJuego.sonido", estado.sonido ? "on" : "off"); } catch (e) { /* nada */ }
+    if (estado.sonido) tono(700, 0.1, "sine", 0.05);
+  });
+
+  /* ---------- Arranque ---------- */
+  el.puntaje.textContent = "0";
+  mejorPrevio();
+})();
+</script>
+</body>
+</html>
